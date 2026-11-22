@@ -10,6 +10,7 @@ import {
 } from '../lib/time'
 import { Button, buttonClassName } from '../components/Button'
 import { Card, CardHeader } from '../components/Card'
+import { PageHeader } from '../components/PageHeader'
 import { StateBlock } from '../components/StateBlock'
 import { StatusTag } from '../components/StatusTag'
 
@@ -127,16 +128,15 @@ export function RequestReceivedPage() {
   return (
     <div className="container main--narrow">
       <div className="stack stack--loose">
-        <div className="stack stack--tight">
-          <span className="state__icon state__icon--success" aria-hidden="true">
-            ✓
-          </span>
-          <h1 style={{ fontSize: '2rem' }}>Request received</h1>
-          <p className="lede">
-            Your request is with {business.businessName}. Nothing is confirmed
-            yet — the team will review it and email you at the address you gave.
-          </p>
-        </div>
+        <PageHeader
+          icon={
+            <span className="state__icon state__icon--success" aria-hidden="true">
+              ✓
+            </span>
+          }
+          title="Request received"
+          description={`Your request is with ${business.businessName}. Nothing is confirmed yet — the team will review it and email you at the address you gave.`}
+        />
 
         <Card>
           <CardHeader

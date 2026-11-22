@@ -14,6 +14,7 @@ import {
 } from '../lib/time'
 import { Button, buttonClassName } from '../components/Button'
 import { Card } from '../components/Card'
+import { Monogram } from '../components/Monogram'
 import { StateBlock } from '../components/StateBlock'
 
 function isoOf(seconds: number): string {
@@ -70,8 +71,11 @@ export function GuestCancelPage() {
       <header className="site-header">
         <div className="container site-header__inner">
           <span className="brand">
-            {business.businessName}
-            <span className="brand__meta">Private link</span>
+            <Monogram />
+            <span className="brand__text">
+              <span className="brand__name">{business.businessName}</span>
+              <span className="brand__meta">Private link</span>
+            </span>
           </span>
         </div>
       </header>

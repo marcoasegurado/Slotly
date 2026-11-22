@@ -55,9 +55,7 @@ export function Calendar({
       <div className="calendar__head">
         <div>
           <div className="calendar__month">{formatMonthLabel(year, month)}</div>
-          <div className="meta" style={{ marginTop: 2 }}>
-            Times shown in business time
-          </div>
+          <div className="meta calendar__meta">Times shown in business time</div>
         </div>
         <div className="calendar__nav">
           <button
@@ -115,7 +113,7 @@ export function Calendar({
         })}
       </div>
 
-      <p className="meta" style={{ marginTop: 'var(--space-3)' }}>
+      <p className="meta calendar__note">
         Selected {formatDateKeyShort(selectedDateKey)}. Unavailable dates are
         disabled, not hidden.
       </p>

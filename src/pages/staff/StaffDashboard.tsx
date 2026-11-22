@@ -10,6 +10,7 @@ import { formatDateKey, todayDateKey } from '../../lib/time'
 import { buttonClassName } from '../../components/Button'
 import { Card, CardHeader } from '../../components/Card'
 import { ManagedAppointmentRow } from '../../components/ManagedAppointmentRow'
+import { PageHeader } from '../../components/PageHeader'
 import { StateBlock } from '../../components/StateBlock'
 
 export function StaffDashboardPage() {
@@ -23,19 +24,21 @@ export function StaffDashboardPage() {
 
   return (
     <div className="workspace-page stack stack--loose">
-      <div className="row row--between row--wrap">
-        <div className="stack stack--tight">
-          <span className="eyebrow">Overview</span>
-          <h1 style={{ fontSize: '2rem' }}>Dashboard</h1>
-          <p className="lede">
+      <PageHeader
+        eyebrow="Overview"
+        title="Dashboard"
+        description={
+          <>
             {session ? `Signed in as ${session.name}. ` : ''}
             {formatDateKey(todayDateKey(timezone))}
-          </p>
-        </div>
-        <Link className={buttonClassName('primary')} to="/staff/appointments">
-          Open appointment queue
-        </Link>
-      </div>
+          </>
+        }
+        actions={
+          <Link className={buttonClassName('primary')} to="/staff/appointments">
+            Open appointment queue
+          </Link>
+        }
+      />
 
       {dashboard.loading && !data ? (
         <div className="stat-grid">

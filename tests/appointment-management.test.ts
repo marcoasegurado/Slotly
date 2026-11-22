@@ -996,7 +996,9 @@ describe('admin appointment management', () => {
 
   it('approves, reschedules and cancels any appointment with an audit trail', async () => {
     const cookie = await login(db, 'admin@slotly.studio')
-    const dateKey = nextDateKey(WEEKDAYS)
+    // Ben has no Monday hours in the seed, so pick a shared weekday; otherwise
+    // this test fails whenever "the next weekday" lands on a Monday (weekends).
+    const dateKey = nextDateKey(SHARED_WEEKDAYS)
 
     insertAppointment(db, {
       id: 'apt_admin_approve',

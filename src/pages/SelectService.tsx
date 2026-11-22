@@ -6,6 +6,7 @@ import { ServiceRow } from '../components/ServiceRow'
 import { Stepper } from '../components/Stepper'
 import { Button } from '../components/Button'
 import { Card, CardHeader } from '../components/Card'
+import { PageHeader } from '../components/PageHeader'
 import { StateBlock } from '../components/StateBlock'
 
 export function SelectServicePage() {
@@ -20,14 +21,11 @@ export function SelectServicePage() {
 
       <div className="grid-2">
         <div className="stack stack--loose">
-          <div className="stack stack--tight">
-            <span className="eyebrow">Step 1</span>
-            <h1>Choose a service</h1>
-            <p className="lede">
-              Durations are set by the business and included in every booking.
-              You can review it again before you send the request.
-            </p>
-          </div>
+          <PageHeader
+            eyebrow="Step 1"
+            title="Choose a service"
+            description="Durations are set by the business and included in every booking. You can review it again before you send the request."
+          />
 
           {services.loading && !services.data ? (
             <div className="service-list">

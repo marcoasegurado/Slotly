@@ -4,6 +4,7 @@ import { cancelMyBooking, listMyBookings, type Booking } from '../lib/api'
 import { errorMessage, useAsync, useDocumentTitle, useBusiness, useSession } from '../lib/hooks'
 import { BookingCard } from '../components/BookingCard'
 import { Card, CardHeader } from '../components/Card'
+import { PageHeader } from '../components/PageHeader'
 import { StateBlock } from '../components/StateBlock'
 import { Button, buttonClassName } from '../components/Button'
 import { Dialog } from '../components/Dialog'
@@ -91,18 +92,16 @@ export function MyAppointmentsPage() {
   return (
     <div className="container">
       <div className="stack stack--loose">
-        <div className="row row--between row--wrap">
-          <div className="stack stack--tight">
-            <span className="eyebrow">Account</span>
-            <h1>My appointments</h1>
-            <p className="lede">
-              {session.name} · {session.email}
-            </p>
-          </div>
-          <Link className={buttonClassName('primary')} to="/book">
-            Book another
-          </Link>
-        </div>
+        <PageHeader
+          eyebrow="Account"
+          title="My appointments"
+          description={`${session.name} · ${session.email}`}
+          actions={
+            <Link className={buttonClassName('primary')} to="/book">
+              Book another
+            </Link>
+          }
+        />
 
         {actionError ? (
           <div className="notice notice--error" role="alert">

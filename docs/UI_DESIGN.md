@@ -79,11 +79,18 @@ Continue the existing Slotly system. Do not replace it with a generic AI-generat
 |---|---|---|
 | `color.canvas` | `#F5F4F0` | Warm ivory app background |
 | `color.surface` | `#FFFFFF` | Cards, tables, forms and dialogs |
+| `color.surface-subtle` | `#FBFAF7` | Quiet panels, references and hover fills |
+| `color.surface-muted` | `#F2F0EA` | Selected nav, skeletons and pressed fills |
 | `color.navy` | `#14213D` | Primary actions, selected navigation and key emphasis |
+| `color.navy.hover` | `#1D2F53` | Primary button hover |
+| `color.navy.active` | `#0F1830` | Primary button pressed |
 | `color.text` | `#1B2333` | Main headings and text |
 | `color.text-secondary` | `#454B57` | Body text |
 | `color.text-muted` | `#6F6B63` | Secondary labels and helper text |
-| `color.border` | `#D9D6CE` | Dividers, fields and card edges |
+| `color.placeholder` | `#6F6B63` | Field placeholders (meets 4.5:1 on white) |
+| `color.border` | `#D9D6CE` | Dividers and card edges only |
+| `color.border-strong` | `#7A756B` | Control boundaries (inputs, buttons, slots) at 3:1 or better |
+| `color.border-hover` | `#625D54` | Control boundary on hover |
 | `color.focus` | `#4769A6` | Keyboard focus ring |
 | `status.pending.bg` | `#F2ECDD` | Pending badge background |
 | `status.pending.text` | `#7D612E` | Pending badge text |
@@ -94,20 +101,26 @@ Continue the existing Slotly system. Do not replace it with a generic AI-generat
 | `status.rejected.bg` | `#F2E6E2` | Rejected background |
 | `status.rejected.text` | `#8C4A40` | Rejected text |
 | `status.rejected.border` | `#E0C9C1` | Rejected outline |
-| `status.cancelled.bg` | `#EAECEF` | Cancelled background |
+| `status.cancelled.bg` | `#EAEBEF` | Cancelled background |
 | `status.cancelled.text` | `#626771` | Cancelled text |
 | `status.cancelled.border` | `#D8DBE0` | Cancelled outline |
 | `color.error.bg` | `#F8ECEA` | Form/server error background |
+| `color.error.surface` | `#FFFDFC` | Invalid field background |
 | `color.error.text` | `#8C3F3A` | Error message and invalid field text |
 | `color.error.border` | `#C9786D` | Invalid field/error border |
 | `color.warning.bg` | `#F6F0E2` | Schedule/service impact warning |
 | `color.warning.text` | `#765E2C` | Warning text |
 | `color.warning.border` | `#E6D9B8` | Warning border |
+| `color.info.bg` | `#EEF1F7` | Informational notice background |
+| `color.info.text` | `#33415C` | Informational notice text |
+| `color.info.border` | `#CFD7E6` | Informational notice border |
 | `color.disabled.bg` | `#E3E3E3` | Disabled controls |
 | `color.disabled.text` | `#777777` | Disabled control text |
 | `color.disabled.border` | `#E0E0E0` | Disabled outline |
 
 Status must always include a readable text label; never communicate state through color alone. Keep status background, text and border as a matched set. Re-check WCAG contrast for actual foreground/background combinations during frontend implementation.
+
+**Contrast rules.** Body, label, placeholder and helper text must reach 4.5:1 against their surface. Control boundaries, focus rings and meaningful icons must reach 3:1 (WCAG 1.4.11); `color.border` is for dividers only and must not be the sole boundary of an interactive control. `tests/client/design-tokens.test.ts` enforces these pairs so a token edit cannot silently regress them.
 
 ### Typography
 
@@ -117,7 +130,7 @@ Status must always include a readable text label; never communicate state throug
 | Interface | IBM Plex Sans, Regular / Medium / SemiBold | Navigation, labels, body, buttons, tables and helper text |
 | Numeric | IBM Plex Mono, Regular / Medium | Dates, times, durations, references and numeric data |
 
-Suggested sizes: page heading 34–36px; card/section heading 18–20px; body 13–15px; helper/metadata 11–12px. **11px is the minimum text size for UI metadata.** Do not shrink labels to 9–10px to fit a table; allow wrapping, reflow or scrolling instead.
+Suggested sizes: page heading 34–38px on desktop, scaling down to 30px on narrow screens (`clamp()`); card/section heading 18–20px; body 13–15px; helper/metadata 11–12px. **11px is the minimum text size for UI metadata.** Do not shrink labels to 9–10px to fit a table; allow wrapping, reflow or scrolling instead. Use `rem` for type sizes and unitless line heights so browser text settings and WCAG 1.4.12 text spacing keep working.
 
 ### Spacing, radii and shadow
 
@@ -126,6 +139,7 @@ Suggested sizes: page heading 34–36px; card/section heading 18–20px; body 13
 - Default shadow: none. Optional card shadow: `0 1px 2px rgba(27, 35, 51, 0.06)` only when a subtle separation is needed.
 - Focus: visible 2px focus ring using `color.focus`, with clear offset from the component edge. Do not remove the browser focus indicator without an equivalent.
 - Disabled: use the disabled background/text/border tokens; disabled controls must not look actionable and must retain legible text.
+- Controls: minimum height `44px` (`48px` on coarse pointers) with a minimum `44 × 44px` touch target for icon-only buttons. Never fix the height of text containers; use `min-height` so text scaling does not clip content.
 
 ### Layout and surfaces
 
@@ -133,6 +147,23 @@ Suggested sizes: page heading 34–36px; card/section heading 18–20px; body 13
 - Desktop staff/admin sidebar: 246px wide; content begins around x=292px.
 - Use aligned card edges, consistent spacing, warm-gray borders and white surfaces on ivory canvas.
 - Avoid gradients, glassmorphism, excessive shadows, oversized pill controls and decorative dashboard filler.
+
+### Shell and navigation
+
+Two shells exist and both are implemented in React:
+
+| Shell | Used by | Structure |
+|---|---|---|
+| Site | Customer, guest, sign-in, private cancellation | Header with brand, one `<nav aria-label="Main">`, `<main>`, footer |
+| Workspace | Staff and Admin | Sticky navy sidebar with brand, one `<nav>`, identity and sign-out, `<main>` |
+
+- **One navigation landmark per page.** Use a single semantic `<nav>` list with plain links; do not use `menubar`/`menu` roles or arrow-key menus. The current page is marked with `aria-current="page"` (React Router `NavLink` sets it).
+- **Skip link.** Every shell renders a skip link as the first focusable element, pointing at `#main-content` / `#workspace-content`. The target `<main>` has `tabIndex={-1}` and no visible focus ring.
+- **Header breakpoint.** Below `960px` the site header collapses to a single menu button that toggles a native `popover="auto"` list anchored under the button. Above it, the same list renders inline. The popover attribute is applied only in the collapsed layout, so the wide layout is an ordinary list. Escape closes the menu, focus returns to the trigger, and navigation closes it. This needs Baseline 2025 popover support; there is no polyfill.
+- **Monogram.** The brand mark is a navy rounded square with an ivory serif `S`, matching `public/favicon.svg`. It repeats the wordmark, so it is `aria-hidden`; the surrounding link carries the business name. Sizes: 28px in the site header, 40px in the workspace sidebar (inverted: ivory square, navy letter).
+- **Workspace navigation is shared.** Staff and Admin use the same shell component with a per-area nav list; do not fork a second sidebar or top bar. The sidebar becomes a stacked header block below `900px`, with the nav as a horizontally scrollable row.
+- **Page header.** Every route renders exactly one `<h1>` inside the shared `PageHeader`: optional eyebrow, title, optional lede and an action cluster that stacks under the text below `640px`. Do not set `font-size` inline on headings.
+- **Private cancellation page** is a deliberately minimal shell: brand header, one `<main>`, no navigation, no third-party resources.
 
 ## 3. Reusable Figma components
 
@@ -208,6 +239,7 @@ Only these booking statuses exist in the MVP: `pending`, `confirmed`, `rejected`
 Existing references include customer mobile service selection (`15:190`), staff mobile dashboard (`45:488`) and admin mobile overview (`45:520`). Use these as starting points, not as proof that the whole product is responsive.
 
 - On narrow screens, stack cards and forms; keep important booking actions visible.
+- Site header: inline navigation from `960px`; a popover menu button below it. Workspace: sidebar from `900px`; stacked header block below it. Both are fixed CSS breakpoints, not script-measured layout.
 - Convert dense tables to readable card/list rows or a deliberate horizontally scrollable area with affordance.
 - Keep status labels, duration/time values and action controls legible; do not reduce metadata below 11px.
 - Staff and Admin still need responsive equivalents for appointment detail, review/approval, availability, service/staff management and report filtering before responsive design can be called complete.

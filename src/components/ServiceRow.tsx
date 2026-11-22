@@ -19,9 +19,7 @@ export function ServiceRow({ service, selected, onSelect }: ServiceRowProps) {
       <span>
         <span className="service-row__name">{service.name}</span>
         {service.description ? (
-          <span className="service-row__desc" style={{ display: 'block' }}>
-            {service.description}
-          </span>
+          <span className="service-row__desc">{service.description}</span>
         ) : null}
       </span>
       <span className="service-row__duration">

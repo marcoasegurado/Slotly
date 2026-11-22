@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useSession } from '../lib/hooks'
 import { buttonClassName } from './Button'
 import { Card } from './Card'
+import { SiteShell } from './Layout'
 import { StateBlock } from './StateBlock'
 
 /**
@@ -24,28 +25,30 @@ export function RequireStaff({ children }: { children: ReactNode }) {
 
   if (session.role !== 'staff') {
     return (
-      <div className="container main--narrow" style={{ paddingBlock: 'var(--space-12)' }}>
-        <Card>
-          <StateBlock
-            icon="!"
-            headingLevel={1}
-            title="Staff access only"
-            actions={
-              <>
-                <Link className={buttonClassName('primary')} to="/signin">
-                  Sign in with a staff account
-                </Link>
-                <Link className={buttonClassName('secondary')} to="/">
-                  Go to the public site
-                </Link>
-              </>
-            }
-          >
-            This workspace shows the appointments assigned to one staff member.
-            Customer accounts cannot open it.
-          </StateBlock>
-        </Card>
-      </div>
+      <SiteShell>
+        <div className="container main--narrow">
+          <Card>
+            <StateBlock
+              icon="!"
+              headingLevel={1}
+              title="Staff access only"
+              actions={
+                <>
+                  <Link className={buttonClassName('primary')} to="/signin">
+                    Sign in with a staff account
+                  </Link>
+                  <Link className={buttonClassName('secondary')} to="/">
+                    Go to the public site
+                  </Link>
+                </>
+              }
+            >
+              This workspace shows the appointments assigned to one staff member.
+              Customer accounts cannot open it.
+            </StateBlock>
+          </Card>
+        </div>
+      </SiteShell>
     )
   }
 

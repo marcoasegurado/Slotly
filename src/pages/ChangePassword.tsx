@@ -6,6 +6,7 @@ import { errorMessage, useDocumentTitle, useSession } from '../lib/hooks'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { TextField } from '../components/Field'
+import { PageHeader } from '../components/PageHeader'
 
 /** Where a user lands after setting their own password. */
 function landingPath(role: 'customer' | 'staff' | 'admin'): string {
@@ -68,15 +69,15 @@ export function ChangePasswordPage() {
   return (
     <div className="container main--narrow">
       <div className="stack stack--loose">
-        <div className="stack stack--tight">
-          <span className="eyebrow">Account</span>
-          <h1>{forced ? 'Set your own password' : 'Change password'}</h1>
-          <p className="lede">
-            {forced
+        <PageHeader
+          eyebrow="Account"
+          title={forced ? 'Set your own password' : 'Change password'}
+          description={
+            forced
               ? 'This account was created with a temporary password. Choose your own before continuing.'
-              : 'Choose a new password for your account. Other sessions are signed out.'}
-          </p>
-        </div>
+              : 'Choose a new password for your account. Other sessions are signed out.'
+          }
+        />
 
         <Card>
           <form className="stack" onSubmit={submit} noValidate>

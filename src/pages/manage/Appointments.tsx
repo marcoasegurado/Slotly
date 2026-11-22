@@ -6,6 +6,7 @@ import { Button } from '../../components/Button'
 import { Card, CardHeader } from '../../components/Card'
 import { TextField } from '../../components/Field'
 import { ManagedAppointmentRow } from '../../components/ManagedAppointmentRow'
+import { PageHeader } from '../../components/PageHeader'
 import { StateBlock } from '../../components/StateBlock'
 
 const STATUS_FILTERS: Array<{ value: AppointmentStatus | 'all'; label: string }> = [
@@ -48,17 +49,15 @@ export function AppointmentsPage({ area }: AppointmentsPageProps) {
 
   return (
     <div className="workspace-page stack stack--loose">
-      <div className="stack stack--tight">
-        <span className="eyebrow">Queue</span>
-        <h1 style={{ fontSize: '2rem' }}>
-          {area === 'admin' ? 'Appointments' : 'My appointments'}
-        </h1>
-        <p className="lede">
-          {area === 'admin'
+      <PageHeader
+        eyebrow="Queue"
+        title={area === 'admin' ? 'Appointments' : 'My appointments'}
+        description={
+          area === 'admin'
             ? 'Every appointment in the business. Pending requests are not confirmed until someone approves them.'
-            : 'Only appointments assigned to you appear here. Pending requests are not confirmed until you approve them.'}
-        </p>
-      </div>
+            : 'Only appointments assigned to you appear here. Pending requests are not confirmed until you approve them.'
+        }
+      />
 
       <Card flush>
         <div className="workspace-card-head">

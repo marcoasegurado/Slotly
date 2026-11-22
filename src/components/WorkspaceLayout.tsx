@@ -2,27 +2,62 @@ import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { signOut } from '../lib/session'
 import { useSession } from '../lib/hooks'
 import { Button } from './Button'
+import { Monogram } from './Monogram'
 
-const NAV_ITEMS = [
-  { to: '/staff', label: 'Dashboard', end: true },
-  { to: '/staff/appointments', label: 'Appointments', end: false },
-  { to: '/staff/availability', label: 'Availability', end: false },
-] as const
+export type WorkspaceArea = 'staff' | 'admin'
 
-export function WorkspaceLayout() {
+interface WorkspaceNavItem {
+  to: string
+  label: string
+  end?: boolean
+}
+
+const NAV_ITEMS: Record<WorkspaceArea, WorkspaceNavItem[]> = {
+  staff: [
+    { to: '/staff', label: 'Dashboard', end: true },
+    { to: '/staff/appointments', label: 'Appointments' },
+    { to: '/staff/availability', label: 'Availability' },
+  ],
+  admin: [
+    { to: '/admin', label: 'Dashboard', end: true },
+    { to: '/admin/appointments', label: 'Appointments' },
+    { to: '/admin/services', label: 'Services' },
+  ],
+}
+
+const LABELS: Record<WorkspaceArea, string> = {
+  staff: 'Staff workspace',
+  admin: 'Admin workspace',
+}
+
+/**
+ * One shell for both staff and admin. The sidebar is sticky on desktop and
+ * becomes a compact header block on narrow screens, so the same navigation
+ * works without a second drawer implementation.
+ */
+export function WorkspaceLayout({ area }: { area: WorkspaceArea }) {
   const session = useSession()
   const navigate = useNavigate()
+  const home = area === 'admin' ? '/admin' : '/staff'
+  const label = LABELS[area]
 
   return (
     <div className="workspace">
-      <aside className="workspace__sidebar">
-        <div className="workspace__brand">
-          <span className="workspace__brand-name">Slotly</span>
-          <span className="workspace__brand-meta">Staff workspace</span>
-        </div>
+      <a className="skip-link" href="#workspace-content">
+        Skip to content
+      </a>
 
-        <nav className="workspace__nav" aria-label="Staff workspace">
-          {NAV_ITEMS.map((item) => (
+      <aside className="workspace__sidebar">
+        <Link to={home} className="workspace__brand">
+          <Monogram size="lg" />
+          <span className="workspace__brand-text">
+            <span className="workspace__brand-name">Slotly</span>
+            <span className="workspace__brand-meta">{label}</span>
+          </span>
+        </Link>
+
+        <nav className="workspace__nav" aria-label={label}>
+          {NAV_ITEMS[area].map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end}>
               {item.label}
             </NavLink>
@@ -36,9 +71,10 @@ export function WorkspaceLayout() {
               <span className="workspace__identity-email">{session.email}</span>
             </div>
           ) : null}
-          <Link className="text-sm" to="/change-password">
-            Change password
-          </Link>
+          <div className="workspace__sidebar-links">
+            <Link to="/change-password">Change password</Link>
+            <Link to="/">View public site</Link>
+          </div>
           <Button
             variant="ghost"
             size="sm"
@@ -53,15 +89,7 @@ export function WorkspaceLayout() {
       </aside>
 
       <div className="workspace__main">
-        <header className="workspace__topbar">
-          <div className="workspace__topbar-inner">
-            <span className="eyebrow">Staff workspace</span>
-            <Link className="text-sm" to="/">
-              View public site
-            </Link>
-          </div>
-        </header>
-        <main className="workspace__content">
+        <main id="workspace-content" className="workspace__content" tabIndex={-1}>
           <Outlet />
         </main>
       </div>

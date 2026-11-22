@@ -10,6 +10,7 @@ import {
   useDocumentTitle,
   useSession,
 } from '../lib/hooks'
+import { PageHeader } from '../components/PageHeader'
 import { Stepper } from '../components/Stepper'
 import { Button, buttonClassName } from '../components/Button'
 import { Card, CardHeader } from '../components/Card'
@@ -49,8 +50,7 @@ export function DetailsPage() {
   if (services.loading && !services.data) {
     return (
       <div className="container main--narrow">
-        <h1>Your details</h1>
-        <p className="meta">Loading…</p>
+        <PageHeader title="Your details" description="Loading…" />
       </div>
     )
   }
@@ -143,13 +143,11 @@ export function DetailsPage() {
 
       <div className="grid-2">
         <div className="stack stack--loose">
-          <div className="stack stack--tight">
-            <span className="eyebrow">Step 3</span>
-            <h1>Your details</h1>
-            <p className="lede">
-              We use these to confirm the booking. Nothing is charged online.
-            </p>
-          </div>
+          <PageHeader
+            eyebrow="Step 3"
+            title="Your details"
+            description="We use these to confirm the booking. Nothing is charged online."
+          />
 
           <form className="stack stack--loose" onSubmit={handleSubmit} noValidate>
             <Card>

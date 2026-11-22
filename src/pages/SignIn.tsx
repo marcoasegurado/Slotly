@@ -6,6 +6,7 @@ import { errorMessage, useDocumentTitle } from '../lib/hooks'
 import { Button, buttonClassName } from '../components/Button'
 import { Card } from '../components/Card'
 import { TextField } from '../components/Field'
+import { PageHeader } from '../components/PageHeader'
 import type { Role } from '../lib/api'
 
 type Mode = 'signin' | 'register'
@@ -61,14 +62,11 @@ export function SignInPage() {
   return (
     <div className="container main--narrow">
       <div className="stack stack--loose">
-        <div className="stack stack--tight">
-          <span className="eyebrow">Account</span>
-          <h1>{mode === 'signin' ? 'Sign in' : 'Create an account'}</h1>
-          <p className="lede">
-            An account keeps your requests in one place. Guests can still book
-            without one and cancel with the link in their email.
-          </p>
-        </div>
+        <PageHeader
+          eyebrow="Account"
+          title={mode === 'signin' ? 'Sign in' : 'Create an account'}
+          description="An account keeps your requests in one place. Guests can still book without one and cancel with the link in their email."
+        />
 
         <Card>
           <div className="segmented" style={{ marginBottom: 'var(--space-6)' }}>

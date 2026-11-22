@@ -25,7 +25,7 @@ interface CardHeaderProps {
 export function CardHeader({ title, action, id }: CardHeaderProps) {
   return (
     <div className="card__header">
-      <h2 id={id} style={{ fontSize: '1.0625rem' }}>
+      <h2 id={id} className="card__title">
         {title}
       </h2>
       {action}

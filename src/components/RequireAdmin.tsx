@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useSession } from '../lib/hooks'
 import { buttonClassName } from './Button'
 import { Card } from './Card'
+import { SiteShell } from './Layout'
 import { StateBlock } from './StateBlock'
 
 /**
@@ -24,30 +25,32 @@ export function RequireAdmin({ children }: { children: ReactNode }) {
 
   if (session.role !== 'admin') {
     return (
-      <div className="container main--narrow" style={{ paddingBlock: 'var(--space-12)' }}>
-        <Card>
-          <StateBlock
-            icon="!"
-            headingLevel={1}
-            title="Admin access only"
-            actions={
-              <>
-                <Link
-                  className={buttonClassName('primary')}
-                  to={session.role === 'staff' ? '/staff' : '/'}
-                >
-                  {session.role === 'staff'
-                    ? 'Open the staff workspace'
-                    : 'Back to the public site'}
-                </Link>
-              </>
-            }
-          >
-            This area manages every appointment and service for the business. Sign
-            in with an admin account to continue.
-          </StateBlock>
-        </Card>
-      </div>
+      <SiteShell>
+        <div className="container main--narrow">
+          <Card>
+            <StateBlock
+              icon="!"
+              headingLevel={1}
+              title="Admin access only"
+              actions={
+                <>
+                  <Link
+                    className={buttonClassName('primary')}
+                    to={session.role === 'staff' ? '/staff' : '/'}
+                  >
+                    {session.role === 'staff'
+                      ? 'Open the staff workspace'
+                      : 'Back to the public site'}
+                  </Link>
+                </>
+              }
+            >
+              This area manages every appointment and service for the business. Sign
+              in with an admin account to continue.
+            </StateBlock>
+          </Card>
+        </div>
+      </SiteShell>
     )
   }
 

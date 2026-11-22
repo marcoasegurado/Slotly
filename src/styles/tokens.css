@@ -2,17 +2,31 @@
    Keep these in sync with the Figma token board. */
 
 :root {
+  color-scheme: light;
+
   /* Surfaces */
   --color-canvas: #f5f4f0;
   --color-surface: #ffffff;
+  --color-surface-subtle: #fbfaf7;
+  --color-surface-muted: #f2f0ea;
   --color-navy: #14213d;
+  --color-navy-hover: #1d2f53;
+  --color-navy-active: #0f1830;
 
   /* Text */
   --color-text: #1b2333;
   --color-text-secondary: #454b57;
   --color-text-muted: #6f6b63;
+  --color-placeholder: #6f6b63;
   --color-border: #d9d6ce;
+  /* Control boundaries need 3:1 against the surface (WCAG 1.4.11). */
+  --color-border-strong: #7a756b;
+  --color-border-hover: #625d54;
   --color-focus: #4769a6;
+
+  /* Focus ring */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
 
   /* Status: pending */
   --status-pending-bg: #f2ecdd;
@@ -36,12 +50,17 @@
 
   /* Feedback */
   --color-error-bg: #f8ecea;
+  --color-error-surface: #fffdfc;
   --color-error-text: #8c3f3a;
   --color-error-border: #c9786d;
 
   --color-warning-bg: #f6f0e2;
   --color-warning-text: #765e2c;
   --color-warning-border: #e6d9b8;
+
+  --color-info-bg: #eef1f7;
+  --color-info-text: #33415c;
+  --color-info-border: #cfd7e6;
 
   --color-disabled-bg: #e3e3e3;
   --color-disabled-text: #777777;
@@ -54,12 +73,21 @@
     Helvetica, Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  --text-page-title: 2.25rem; /* 36px */
-  --text-section: 1.25rem; /* 20px */
-  --text-card-title: 1.125rem; /* 18px */
-  --text-body: 0.9375rem; /* 15px */
-  --text-small: 0.8125rem; /* 13px */
-  --text-meta: 0.6875rem; /* 11px — minimum for UI metadata */
+  /* Fluid page titles keep the 34–38px desktop target and scale down on
+     narrow screens without using viewport units alone. */
+  --text-page-title: clamp(1.875rem, 1.3rem + 1.6vw, 2.375rem);
+  --text-section: clamp(1.125rem, 1.05rem + 0.25vw, 1.25rem);
+  --text-card-title: 1.125rem;
+  --text-body: 0.9375rem;
+  --text-button: 0.875rem;
+  --text-small: 0.8125rem;
+  --text-meta: 0.6875rem;
+  --leading-tight: 1.2;
+  --leading-body: 1.55;
+
+  /* Controls */
+  --control-height: 44px;
+  --control-height-sm: 36px;
 
   /* Spacing */
   --space-1: 4px;
@@ -82,7 +110,9 @@
 
   /* Elevation — default is none */
   --shadow-card: 0 1px 2px rgba(27, 35, 51, 0.06);
+  --shadow-dialog: 0 16px 48px rgba(27, 35, 51, 0.18);
 
   --sidebar-width: 246px;
   --content-max: 1120px;
+  --content-narrow: 720px;
 }

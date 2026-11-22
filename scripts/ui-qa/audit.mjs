@@ -50,6 +50,32 @@ const AUDIT = `(() => {
     horizontal: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
   };
 
+  // Shell: one main landmark, one labelled navigation, a skip link that comes
+  // first in tab order and points at the main landmark, and a menu trigger that
+  // is wired to the list it controls (docs/UI_DESIGN.md §3).
+  const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+  const firstFocusable = document.querySelector(FOCUSABLE);
+  const skipLink = document.querySelector('.skip-link');
+  const skipTarget = skipLink ? document.querySelector(skipLink.getAttribute('href') || '') : null;
+  const navs = [...document.querySelectorAll('nav')];
+  const navLabels = navs.map((el) => el.getAttribute('aria-label') || '');
+  const menuButton = document.querySelector('.site-nav__toggle');
+  const controlled = menuButton ? document.getElementById(menuButton.getAttribute('aria-controls') || '') : null;
+
+  const shell = {
+    mainCount: document.querySelectorAll('main').length,
+    navCount: navs.length,
+    navLabels,
+    duplicateNavLabels: navLabels.filter((label, index) => navLabels.indexOf(label) !== index),
+    skipLinkPresent: Boolean(skipLink),
+    skipLinkFirst: Boolean(skipLink) && firstFocusable === skipLink,
+    skipLinkTarget: skipLink ? skipLink.getAttribute('href') : null,
+    skipLinkTargetExists: Boolean(skipTarget),
+    menuWired: menuButton
+      ? menuButton.hasAttribute('aria-expanded') && Boolean(controlled)
+      : true,
+  };
+
   return {
     title: document.title,
     h1: [...document.querySelectorAll('h1')].map((el) => el.innerText.trim()),
@@ -59,6 +85,7 @@ const AUDIT = `(() => {
     imagesMissingAlt,
     headingJumps,
     overflow,
+    shell,
   };
 })()`
 
@@ -68,31 +95,33 @@ async function main() {
   if (!serviceId) throw new Error('No public service found; seed local D1 first.')
 
   const startAt = Math.floor(Date.now() / 1000) + 86400
+  // The private cancellation page deliberately renders no navigation, so it is
+  // audited as a minimal shell: one main landmark and one h1, nothing else.
   const routes = [
-    ['landing', '/'],
-    ['book', '/book'],
-    ['datetime', `/book/${serviceId}`],
-    ['details', `/book/${serviceId}/details?start=${startAt}`],
-    ['signin', '/signin'],
-    ['change-password', '/change-password'],
-    ['appointments', '/appointments'],
-    ['guest-cancel-invalid', '/cancel/not-a-real-token'],
-    ['staff', '/staff'],
-    ['admin', '/admin'],
-    ['not-found', '/does-not-exist'],
+    ['landing', '/', 'full'],
+    ['book', '/book', 'full'],
+    ['datetime', `/book/${serviceId}`, 'full'],
+    ['details', `/book/${serviceId}/details?start=${startAt}`, 'full'],
+    ['signin', '/signin', 'full'],
+    ['change-password', '/change-password', 'full'],
+    ['appointments', '/appointments', 'full'],
+    ['guest-cancel-invalid', '/cancel/not-a-real-token', 'minimal'],
+    ['staff', '/staff', 'full'],
+    ['admin', '/admin', 'full'],
+    ['not-found', '/does-not-exist', 'full'],
   ]
 
   const page = await launch()
   try {
     await page.send('Network.clearBrowserCookies')
     const results = []
-    for (const [name, path] of routes) {
+    for (const [name, path, shellMode] of routes) {
       for (const width of [1440, 768, 390]) {
         await page.setViewport(width)
         await page.navigate(`${BASE}${path}`)
         await page.sleep(700)
         const audit = await page.evaluate(AUDIT).catch((error) => ({ error: String(error) }))
-        results.push({ name, path, width, ...audit, issues: page.consoleIssues() })
+        results.push({ name, path, width, shellMode, ...audit, issues: page.consoleIssues() })
         if ([390, 1440].includes(width)) {
           await page.screenshot(`${name}-${width}.png`)
         }
@@ -113,6 +142,24 @@ async function main() {
       if (result.headingJumps?.length) problems.push(`heading jumps: ${result.headingJumps.join(',')}`)
       if (result.overflow?.horizontal) {
         problems.push(`horizontal overflow ${result.overflow.scrollWidth} > ${result.overflow.clientWidth}`)
+      }
+      const shell = result.shell
+      if (shell) {
+        if (shell.mainCount !== 1) problems.push(`main landmarks=${shell.mainCount}`)
+        if (result.shellMode === 'full') {
+          if (shell.navCount !== 1) problems.push(`nav landmarks=${shell.navCount}`)
+          if (shell.duplicateNavLabels?.length) {
+            problems.push(`duplicate nav labels: ${shell.duplicateNavLabels.join(',')}`)
+          }
+          if (!shell.skipLinkPresent) problems.push('missing skip link')
+          else if (!shell.skipLinkFirst) problems.push('skip link is not the first focusable element')
+          else if (!shell.skipLinkTargetExists) {
+            problems.push(`skip link target missing: ${shell.skipLinkTarget}`)
+          }
+          if (!shell.menuWired) problems.push('menu trigger is not wired to its list')
+        } else if (shell.navCount !== 0) {
+          problems.push(`minimal shell should not render navigation (nav=${shell.navCount})`)
+        }
       }
       if (result.issues?.length) problems.push(`console/network: ${result.issues.join(' ; ')}`)
 

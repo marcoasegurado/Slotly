@@ -12,6 +12,7 @@ import { formatDuration } from '../../lib/time'
 import { Button } from '../../components/Button'
 import { Card, CardHeader } from '../../components/Card'
 import { TextAreaField, TextField } from '../../components/Field'
+import { PageHeader } from '../../components/PageHeader'
 import { StateBlock } from '../../components/StateBlock'
 
 interface FormErrors {
@@ -99,15 +100,11 @@ export function AdminServicesPage() {
 
   return (
     <div className="workspace-page stack stack--loose">
-      <div className="stack stack--tight">
-        <span className="eyebrow">Catalogue</span>
-        <h1 style={{ fontSize: '2rem' }}>Services</h1>
-        <p className="lede">
-          Every customer booking starts with one of these services. Duration is
-          copied onto each appointment, so editing a service never changes the
-          length of an existing booking.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Catalogue"
+        title="Services"
+        description="Every customer booking starts with one of these services. Duration is copied onto each appointment, so editing a service never changes the length of an existing booking."
+      />
 
       {notice ? (
         <div className="notice notice--info" role="status">

@@ -27,6 +27,7 @@ import { Button, buttonClassName } from '../../components/Button'
 import { Card, CardHeader } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
 import { SelectField, TextAreaField, TextField } from '../../components/Field'
+import { PageHeader } from '../../components/PageHeader'
 import { StateBlock } from '../../components/StateBlock'
 import { StatusTag } from '../../components/StatusTag'
 
@@ -161,23 +162,21 @@ export function AppointmentDetailPage({ area }: AppointmentDetailPageProps) {
         ← Back to appointments
       </Link>
 
-      <div className="row row--between row--wrap">
-        <div className="stack stack--tight">
-          <span className="eyebrow">
-            {area === 'admin' ? 'Admin review' : 'Appointment review'}
-          </span>
-          <h1 style={{ fontSize: '2rem' }}>{record.serviceName}</h1>
-          <p className="lede">
+      <PageHeader
+        eyebrow={area === 'admin' ? 'Admin review' : 'Appointment review'}
+        title={record.serviceName}
+        description={
+          <>
             {formatDateKey(businessDateKey)} ·{' '}
             {formatTimeRange(
               new Date(record.startAt * 1000).toISOString(),
               new Date(record.endAt * 1000).toISOString(),
               timezone,
             )}
-          </p>
-        </div>
-        <StatusTag status={record.status} />
-      </div>
+          </>
+        }
+        actions={<StatusTag status={record.status} />}
+      />
 
       {actionError && dialog === null ? (
         <div className="notice notice--error" role="alert">

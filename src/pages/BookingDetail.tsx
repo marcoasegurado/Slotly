@@ -21,6 +21,7 @@ import {
 } from '../lib/time'
 import { Button, buttonClassName } from '../components/Button'
 import { Card, CardHeader } from '../components/Card'
+import { PageHeader } from '../components/PageHeader'
 import { StateBlock } from '../components/StateBlock'
 import { StatusTag } from '../components/StatusTag'
 import { Dialog } from '../components/Dialog'
@@ -155,21 +156,21 @@ export function BookingDetailPage() {
           ← Back to my appointments
         </Link>
 
-        <div className="row row--between row--wrap">
-          <div className="stack stack--tight">
-            <span className="eyebrow">Appointment</span>
-            <h1 style={{ fontSize: '1.9rem' }}>{appointment.serviceName}</h1>
-            <p className="lede">
+        <PageHeader
+          eyebrow="Appointment"
+          title={appointment.serviceName}
+          description={
+            <>
               {formatDateKey(businessDateKey)} ·{' '}
               {formatTimeRange(
                 isoOf(appointment.startAt),
                 isoOf(appointment.endAt),
                 timezone,
               )}
-            </p>
-          </div>
-          <StatusTag status={appointment.status} />
-        </div>
+            </>
+          }
+          actions={<StatusTag status={appointment.status} />}
+        />
 
         {error ? (
           <div className="notice notice--error" role="alert">

@@ -27,6 +27,7 @@ import {
 import { Button } from '../../components/Button'
 import { Card, CardHeader } from '../../components/Card'
 import { TextField } from '../../components/Field'
+import { PageHeader } from '../../components/PageHeader'
 import { StateBlock } from '../../components/StateBlock'
 
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0] as const
@@ -254,15 +255,11 @@ export function StaffAvailabilityPage() {
 
   return (
     <div className="workspace-page stack stack--loose">
-      <div className="stack stack--tight">
-        <span className="eyebrow">Availability</span>
-        <h1 style={{ fontSize: '2rem' }}>My working hours</h1>
-        <p className="lede">
-          These hours and time-off blocks are used when your assigned appointments
-          are approved or moved. A change that would invalidate a future booking is
-          blocked until the booking is resolved.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Availability"
+        title="My working hours"
+        description="These hours and time-off blocks are used when your assigned appointments are approved or moved. A change that would invalidate a future booking is blocked until the booking is resolved."
+      />
 
       {actionError ? (
         <div className="notice notice--error" role="alert">

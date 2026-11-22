@@ -121,6 +121,25 @@ async function fillBooking(page, details) {
   return { text, reference, cancelHref }
 }
 
+/** Shell contract shared by the site and the workspace (docs/UI_DESIGN.md §3). */
+async function shellProbe(page) {
+  return page.evaluate(`(() => {
+    const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
+    const first = document.querySelector(FOCUSABLE);
+    const skip = document.querySelector('.skip-link');
+    const target = skip ? document.querySelector(skip.getAttribute('href') || '') : null;
+    const nav = document.querySelector('nav');
+    return {
+      main: document.querySelectorAll('main').length,
+      navs: document.querySelectorAll('nav').length,
+      navLabel: nav ? nav.getAttribute('aria-label') : null,
+      skipFirst: Boolean(skip) && first === skip,
+      skipTarget: Boolean(target),
+      current: [...document.querySelectorAll('nav a[aria-current="page"]')].map((a) => a.textContent.trim()),
+    };
+  })()`)
+}
+
 /** Tabs around a dialog and reports whether focus ever escaped it. */
 async function dialogContainsFocus(page, repeats = 14) {
   const trail = []
@@ -201,6 +220,59 @@ async function run(page) {
     customerLinks.some((href) => href.endsWith(customerBooking.reference)),
     customerLinks.join(','),
   )
+
+  const siteShell = await shellProbe(page)
+  check(
+    'site shell: one main, one labelled nav, skip link first and pointing at main',
+    siteShell.main === 1 &&
+      siteShell.navs === 1 &&
+      Boolean(siteShell.navLabel) &&
+      siteShell.skipFirst &&
+      siteShell.skipTarget,
+    JSON.stringify(siteShell),
+  )
+  check(
+    'site nav: current page is marked',
+    siteShell.current.includes('My appointments'),
+    JSON.stringify(siteShell.current),
+  )
+
+  await page.setViewport(390)
+  await page.sleep(400)
+  await page.evaluate(`document.querySelector('.site-nav__toggle').click()`)
+  await page.sleep(400)
+  const menuOpen = await page.evaluate(`(() => {
+    const button = document.querySelector('.site-nav__toggle');
+    const list = document.getElementById(button.getAttribute('aria-controls'));
+    return {
+      open: list.matches(':popover-open'),
+      expanded: button.getAttribute('aria-expanded'),
+      focusInside: list.contains(document.activeElement),
+    };
+  })()`)
+  check(
+    'site menu @390: opens as a popover with focus inside',
+    menuOpen.open && menuOpen.expanded === 'true' && menuOpen.focusInside,
+    JSON.stringify(menuOpen),
+  )
+  await page.screenshot('flow-site-menu-390.png')
+  await page.press('Escape')
+  await page.sleep(300)
+  const menuClosed = await page.evaluate(`(() => {
+    const button = document.querySelector('.site-nav__toggle');
+    const list = document.getElementById(button.getAttribute('aria-controls'));
+    return {
+      open: list.matches(':popover-open'),
+      expanded: button.getAttribute('aria-expanded'),
+      focusOnTrigger: document.activeElement === button,
+    };
+  })()`)
+  check(
+    'site menu @390: Escape closes and returns focus to the trigger',
+    !menuClosed.open && menuClosed.expanded === 'false' && menuClosed.focusOnTrigger,
+    JSON.stringify(menuClosed),
+  )
+  await page.setViewport(1440)
   await page.screenshot('flow-customer-appointments.png')
 
   await goto(page, `/appointments/${customerBooking.reference}`)
@@ -265,6 +337,21 @@ async function run(page) {
   await signIn(page, declineOwner ?? 'ana@slotly.studio', 'slotly-demo')
   check('staff: lands in staff workspace', (await page.evaluate('location.pathname')) === '/staff')
   await page.waitForText('Dashboard')
+  const staffShell = await shellProbe(page)
+  check(
+    'staff shell: one main, one labelled nav, skip link first',
+    staffShell.main === 1 &&
+      staffShell.navs === 1 &&
+      staffShell.navLabel === 'Staff workspace' &&
+      staffShell.skipFirst &&
+      staffShell.skipTarget,
+    JSON.stringify(staffShell),
+  )
+  check(
+    'staff shell: current page is marked',
+    staffShell.current.includes('Dashboard'),
+    JSON.stringify(staffShell.current),
+  )
   await page.screenshot('flow-staff-dashboard.png')
 
   await goto(page, '/staff/appointments')
@@ -375,6 +462,21 @@ async function run(page) {
   await signIn(page, 'admin@slotly.studio', 'slotly-demo')
   check('admin: lands in admin workspace', (await page.evaluate('location.pathname')) === '/admin')
   await page.waitForText('Dashboard')
+  const adminShell = await shellProbe(page)
+  check(
+    'admin shell: one main, one labelled nav, skip link first',
+    adminShell.main === 1 &&
+      adminShell.navs === 1 &&
+      adminShell.navLabel === 'Admin workspace' &&
+      adminShell.skipFirst &&
+      adminShell.skipTarget,
+    JSON.stringify(adminShell),
+  )
+  check(
+    'admin shell: current page is marked',
+    adminShell.current.includes('Dashboard'),
+    JSON.stringify(adminShell.current),
+  )
   await page.screenshot('flow-admin-dashboard.png')
 
   await goto(page, '/admin/appointments')
@@ -449,6 +551,16 @@ async function run(page) {
   await page.screenshot('flow-admin-services.png')
 
   // ---------- 6. Responsive + unnamed-control checks ----------
+  // A signed-in admin opening a staff-only route keeps the site shell instead of
+  // dropping to a chrome-less page.
+  await goto(page, '/staff')
+  const guardShell = await shellProbe(page)
+  check(
+    'role guard: staff-only page for an admin keeps the site shell',
+    guardShell.main === 1 && guardShell.navs === 1 && guardShell.skipFirst,
+    JSON.stringify(guardShell),
+  )
+
   for (const [name, path] of [
     ['admin-dashboard', '/admin'],
     ['admin-services', '/admin/services'],

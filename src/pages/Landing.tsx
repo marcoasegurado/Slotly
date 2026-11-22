@@ -55,7 +55,7 @@ export function LandingPage() {
 
         <aside className="hero__panel" aria-label="How booking works">
           <div className="hero__panel-head">
-            <h2 style={{ fontSize: '1.0625rem' }}>How it works</h2>
+            <h2 className="hero__panel-title">How it works</h2>
             <span className="meta">3 steps</span>
           </div>
           <ol className="stack stack--tight">

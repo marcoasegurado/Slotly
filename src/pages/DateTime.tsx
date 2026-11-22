@@ -21,6 +21,7 @@ import {
   todayDateKey,
 } from '../lib/time'
 import { Calendar } from '../components/Calendar'
+import { PageHeader } from '../components/PageHeader'
 import { Stepper } from '../components/Stepper'
 import { Button, buttonClassName } from '../components/Button'
 import { Card, CardHeader } from '../components/Card'
@@ -123,8 +124,7 @@ export function DateTimePage() {
   if (services.loading && !services.data) {
     return (
       <div className="container main--narrow">
-        <h1>Pick a date and time</h1>
-        <p className="meta">Loading times…</p>
+        <PageHeader title="Pick a date and time" description="Loading times…" />
       </div>
     )
   }
@@ -155,7 +155,7 @@ export function DateTimePage() {
       <div className="container main--narrow">
         <Card>
           <div className="stack">
-            <h1 style={{ fontSize: '1.5rem' }}>That service is not available</h1>
+            <h1>That service is not available</h1>
             <p className="secondary">
               It may have been removed or temporarily deactivated. Choose
               another service to continue.
@@ -196,14 +196,11 @@ export function DateTimePage() {
 
       <div className="grid-2">
         <div className="stack stack--loose">
-          <div className="stack stack--tight">
-            <span className="eyebrow">Step 2 · {service.name}</span>
-            <h1>Pick a date and time</h1>
-            <p className="lede">
-              Available times reflect the team's working hours and confirmed
-              bookings. Pending requests do not hold a slot.
-            </p>
-          </div>
+          <PageHeader
+            eyebrow={`Step 2 · ${service.name}`}
+            title="Pick a date and time"
+            description="Available times reflect the team's working hours and confirmed bookings. Pending requests do not hold a slot."
+          />
 
           <Calendar
             monthStart={monthStart}

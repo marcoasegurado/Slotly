@@ -14,7 +14,6 @@ import { GuestCancelPage } from './pages/GuestCancel'
 import { NotFoundPage } from './pages/NotFound'
 import { RequireStaff } from './components/RequireStaff'
 import { RequireAdmin } from './components/RequireAdmin'
-import { AdminLayout } from './components/AdminLayout'
 import { WorkspaceLayout } from './components/WorkspaceLayout'
 import { StaffDashboardPage } from './pages/staff/StaffDashboard'
 import { StaffAvailabilityPage } from './pages/staff/StaffAvailability'
@@ -106,7 +105,7 @@ export function App() {
           path="/staff"
           element={
             <RequireStaff>
-              <WorkspaceLayout />
+              <WorkspaceLayout area="staff" />
             </RequireStaff>
           }
         >
@@ -126,7 +125,7 @@ export function App() {
           path="/admin"
           element={
             <RequireAdmin>
-              <AdminLayout />
+              <WorkspaceLayout area="admin" />
             </RequireAdmin>
           }
         >

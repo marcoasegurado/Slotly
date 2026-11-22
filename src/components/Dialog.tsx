@@ -92,7 +92,7 @@ export function Dialog({ open, title, children, onClose, footer }: DialogProps) 
         tabIndex={-1}
       >
         <div className="stack stack--tight">
-          <h2 id={titleId} style={{ fontSize: '1.125rem' }}>
+          <h2 id={titleId} className="dialog__title">
             {title}
           </h2>
           <div className="secondary text-sm">{children}</div>
