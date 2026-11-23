@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import type { ReactNode } from 'react'
+import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 
 interface DialogProps {
   open: boolean
@@ -9,96 +9,81 @@ interface DialogProps {
   footer: ReactNode
 }
 
-const FOCUSABLE =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-
+/**
+ * Native modal dialog.
+ *
+ * `showModal()` supplies the top layer, an inert page, focus containment,
+ * `Esc`/back-gesture dismissal and focus return to the invoker, so this
+ * component deliberately does not rebuild any of them (docs/UI_DESIGN.md §2).
+ * The only extra behaviour is light dismiss: a press that starts and ends on
+ * the backdrop, outside the dialog box, closes it.
+ */
 export function Dialog({ open, title, children, onClose, footer }: DialogProps) {
-  const dialogRef = useRef<HTMLDivElement>(null)
-  const sheetRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+  const pressedOutside = useRef(false)
 
   useEffect(() => {
-    if (!open) return
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (open && !dialog.open) dialog.showModal()
+    if (!open && dialog.open) dialog.close()
+  }, [open])
 
-    const sheet = sheetRef.current
-    const previouslyFocused = document.activeElement as HTMLElement | null
-    const focusable = (): HTMLElement[] =>
-      sheet
-        ? [...sheet.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-            (element) => element.getClientRects().length > 0,
-          )
-        : []
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
 
-    const first = focusable()[0]
-    ;(first ?? sheet)?.focus()
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        onClose()
-        return
-      }
-      if (event.key !== 'Tab' || !sheet) return
-
-      const items = focusable()
-      if (items.length === 0) {
-        event.preventDefault()
-        sheet.focus()
-        return
-      }
-
-      const firstItem = items[0]
-      const lastItem = items[items.length - 1]
-      const active = document.activeElement
-
-      // Keep keyboard focus inside the dialog; aria-modal alone does not
-      // stop Tab from reaching the page behind the backdrop.
-      if (event.shiftKey && (active === firstItem || active === sheet)) {
-        event.preventDefault()
-        lastItem.focus()
-      } else if (!event.shiftKey && active === lastItem) {
-        event.preventDefault()
-        firstItem.focus()
-      } else if (!sheet.contains(active)) {
-        event.preventDefault()
-        firstItem.focus()
-      }
+    // `Esc` fires `cancel`; keep the parent in charge so a busy action can
+    // refuse the close and the dialog stays open.
+    const requestClose = (event: Event) => {
+      event.preventDefault()
+      onCloseRef.current()
     }
 
-    document.addEventListener('keydown', onKeyDown)
+    dialog.addEventListener('cancel', requestClose)
+    return () => dialog.removeEventListener('cancel', requestClose)
+  }, [])
 
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      previouslyFocused?.focus()
-    }
-  }, [open, onClose])
-
-  if (!open) return null
+  const isOutside = (event: ReactPointerEvent<HTMLDialogElement>): boolean => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    return (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    )
+  }
 
   return (
-    <div
-      className="dialog-backdrop"
-      onMouseDown={(event) => {
-        if (event.target === dialogRef.current) onClose()
-      }}
+    <dialog
       ref={dialogRef}
+      className="dialog"
+      aria-labelledby={titleId}
+      onPointerDown={(event) => {
+        pressedOutside.current =
+          event.target === event.currentTarget && isOutside(event)
+      }}
+      onPointerUp={(event) => {
+        if (
+          pressedOutside.current &&
+          event.target === event.currentTarget &&
+          isOutside(event)
+        ) {
+          onClose()
+        }
+        pressedOutside.current = false
+      }}
     >
-      <div
-        className="dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        ref={sheetRef}
-        tabIndex={-1}
-      >
-        <div className="stack stack--tight">
-          <h2 id={titleId} className="dialog__title">
-            {title}
-          </h2>
-          <div className="secondary text-sm">{children}</div>
-        </div>
-        <div className="dialog__actions">{footer}</div>
+      <div className="stack stack--tight">
+        <h2 id={titleId} className="dialog__title">
+          {title}
+        </h2>
+        <div className="secondary text-sm">{children}</div>
       </div>
-    </div>
+      <div className="dialog__actions">{footer}</div>
+    </dialog>
   )
 }

@@ -20,6 +20,7 @@ import {
   minutesOfDay,
   todayDateKey,
 } from '../lib/time'
+import { ActionBar } from '../components/ActionBar'
 import { Calendar } from '../components/Calendar'
 import { PageHeader } from '../components/PageHeader'
 import { Stepper } from '../components/Stepper'
@@ -354,18 +355,20 @@ export function DateTimePage() {
             <hr className="rule" />
 
             <div className="stack stack--tight" style={{ marginTop: 'var(--space-4)' }}>
-              <Button
-                block
-                disabled={!selectedSlot}
-                onClick={() => {
-                  if (!selectedSlot) return
-                  navigate(
-                    `/book/${service.id}/details?start=${selectedSlot.startAt}`,
-                  )
-                }}
-              >
-                Continue to details
-              </Button>
+              <div className="summary__cta">
+                <Button
+                  block
+                  disabled={!selectedSlot}
+                  onClick={() => {
+                    if (!selectedSlot) return
+                    navigate(
+                      `/book/${service.id}/details?start=${selectedSlot.startAt}`,
+                    )
+                  }}
+                >
+                  Continue to details
+                </Button>
+              </div>
               <Link className={buttonClassName('ghost', 'btn--block')} to="/book">
                 Change service
               </Link>
@@ -376,6 +379,32 @@ export function DateTimePage() {
           </Card>
         </aside>
       </div>
+
+      <ActionBar
+        label="Booking actions"
+        summary={
+          <>
+            <span className="action-bar__title">
+              {selectedSlot
+                ? formatTime(isoOf(selectedSlot.startAt), timezone)
+                : 'Choose a time'}
+            </span>
+            <span className="meta">{selectedDateLabel}</span>
+          </>
+        }
+      >
+        <Button
+          disabled={!selectedSlot}
+          onClick={() => {
+            if (!selectedSlot) return
+            navigate(
+              `/book/${service.id}/details?start=${selectedSlot.startAt}`,
+            )
+          }}
+        >
+          Continue to details
+        </Button>
+      </ActionBar>
     </div>
   )
 }

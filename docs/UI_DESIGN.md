@@ -162,8 +162,15 @@ Two shells exist and both are implemented in React:
 - **Header breakpoint.** Below `960px` the site header collapses to a single menu button that toggles a native `popover="auto"` list anchored under the button. Above it, the same list renders inline. The popover attribute is applied only in the collapsed layout, so the wide layout is an ordinary list. Escape closes the menu, focus returns to the trigger, and navigation closes it. This needs Baseline 2025 popover support; there is no polyfill.
 - **Monogram.** The brand mark is a navy rounded square with an ivory serif `S`, matching `public/favicon.svg`. It repeats the wordmark, so it is `aria-hidden`; the surrounding link carries the business name. Sizes: 28px in the site header, 40px in the workspace sidebar (inverted: ivory square, navy letter).
 - **Workspace navigation is shared.** Staff and Admin use the same shell component with a per-area nav list; do not fork a second sidebar or top bar. The sidebar becomes a stacked header block below `900px`, with the nav as a horizontally scrollable row.
-- **Page header.** Every route renders exactly one `<h1>` inside the shared `PageHeader`: optional eyebrow, title, optional lede and an action cluster that stacks under the text below `640px`. Do not set `font-size` inline on headings.
+- **Page header.** Every route renders exactly one `<h1>`. Most routes get it from the shared `PageHeader` (optional eyebrow, title, optional lede and an action cluster that stacks under the text below `640px`); the landing hero and the full-screen state pages render their own `<h1>`. Do not set `font-size` inline on headings.
 - **Private cancellation page** is a deliberately minimal shell: brand header, one `<main>`, no navigation, no third-party resources.
+
+### Dialogs and overlays
+
+- Confirmation dialogs (decline, cancel) use the native `<dialog>` element opened with `showModal()`. Do not add `role="dialog"`, `aria-modal`, a manual focus trap or `inert` toggling: the browser supplies the top layer, an inert page, focus containment, `Esc`/back-gesture dismissal and focus return to the invoking button.
+- The dialog is named with `aria-labelledby` pointing at its heading. A backdrop press closes it only when the press starts and ends outside the dialog box, so a text selection that ends on the backdrop does not dismiss it.
+- Scrolling is contained inside the modal: `.dialog:modal` sets `overscroll-behavior: contain`, and `.dialog::backdrop` sets `overflow: hidden` with the same. Chromium enforces this on non-scrollable containers from 144; older engines may still chain a backdrop wheel gesture to the page. That is progressive enhancement — never lock the page with `overflow: hidden` or `position: fixed` on `html`/`body`, which removes the scrollbar and shifts the layout.
+
 
 ## 3. Reusable Figma components
 
@@ -239,6 +246,7 @@ Only these booking statuses exist in the MVP: `pending`, `confirmed`, `rejected`
 Existing references include customer mobile service selection (`15:190`), staff mobile dashboard (`45:488`) and admin mobile overview (`45:520`). Use these as starting points, not as proof that the whole product is responsive.
 
 - On narrow screens, stack cards and forms; keep important booking actions visible.
+- **Narrow-screen action bar.** Below `900px`, the booking time step's `Continue to details` and the staff/admin review decisions (approve, decline, cancel) move into a fixed bottom `ActionBar` (`role="region"` with an accessible name) that repeats the selection summary. The inline copy is hidden at that width so the same control never renders twice, and the page reserves bottom padding plus the safe-area inset for the bar. Above `900px` the inline action is the only one.
 - Site header: inline navigation from `960px`; a popover menu button below it. Workspace: sidebar from `900px`; stacked header block below it. Both are fixed CSS breakpoints, not script-measured layout.
 - Convert dense tables to readable card/list rows or a deliberate horizontally scrollable area with affordance.
 - Keep status labels, duration/time values and action controls legible; do not reduce metadata below 11px.
