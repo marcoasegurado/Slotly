@@ -1,6 +1,6 @@
 # Slotly
 
-Appointment booking for one small business. The React/Vite client is wired to the Hono API on Cloudflare Workers with D1 persistence: public business/services and availability, guest and customer booking plus cancellation, customer history, staff review/reschedule/availability, and admin appointment, service, dashboard and report screens. Phase 3 added the Worker, Hono API and D1 schema foundation, Phase 4 password hashing, D1-backed sessions, role middleware and auth routes, Phase 5 service management, staff schedules and the availability engine, Phase 6 guest/customer booking creation and cancellation, Phase 7 staff approval/rejection/rescheduling plus admin reassignment, Phase 8 transactional email through a D1 outbox with inline sends and scheduled retries, Phase 9 the admin dashboard, aggregate report summary and CSV export, and Phase 10 the live client wiring, strict guest-cancellation-page headers, browser QA harness and an approval-gated deployment runbook.
+Appointment booking for one small business. The React/Vite client is wired to the Hono API on Cloudflare Workers with D1 persistence: public business/services and availability, guest and customer booking plus cancellation, customer history, staff review/reschedule/availability, and admin appointment, service and dashboard screens. Phases 3–9 built the Worker, D1 schema, authentication and sessions, services and availability, guest/customer booking, staff/admin appointment management, transactional email and admin reporting; Phase 10 added the live client wiring, strict guest-cancellation-page headers, the browser QA harness and the deployment runbook. The client has since had design-only refinement passes — corrected contrast tokens, one shared workspace shell, a fixed mobile action bar for primary actions, and native `<dialog>` modals — and is live at `https://slotly.marcoeduardo-asegurado.workers.dev`.
 
 ## Run locally
 
@@ -12,7 +12,7 @@ npm run db:migrate:local
 npm run db:seed:local
 ```
 
-Local Wrangler commands require workerd, which supports macOS 13.5+ only. On macOS 12.6 these commands fail; remote D1 operations and `wrangler deploy` still work through the API.
+Local Wrangler commands require workerd, which supports macOS 13.5+ only. On macOS 12.7 these commands fail; remote D1 operations and `wrangler deploy` still work through the API.
 
 Run the API Worker and the Vite client in separate terminals:
 
@@ -70,15 +70,15 @@ These accounts exist in the local D1 seed with PBKDF2 hashes; the seed never con
 
 The React client signs in against the Worker with an `HttpOnly` session cookie. `npm run qa:ui:audit|flows|accounts` exercises these accounts in a real browser against local D1, and `npm run qa:ui:cleanup` removes the QA-only accounts it creates.
 
-## Deployment target
+## Deployment
 
-The project owner plans to deploy the production app on Cloudflare:
+The app is deployed on Cloudflare:
 
 - React/Vite client served through Cloudflare Workers static assets.
 - Hono API running on Cloudflare Workers.
 - Cloudflare D1 for persistence.
 
-Deployment is Phase 10 work. The Worker, the `slotly` D1 database, the admin bootstrap and the API-backed React client are live at `https://slotly.marcoeduardo-asegurado.workers.dev` (version `21f174ab-231c-4384-9fcd-19ec0ac8dd10`); email delivery is disabled until a verified Resend sender exists.
+Live at `https://slotly.marcoeduardo-asegurado.workers.dev` on the Workers Free plan. The current version is `c33fa7de-0243-4136-935c-5ee014e614f5` (commit `9ce1538`, 23 November 2026), serving `index-DxPOEeWH.js` / `index-Co_rXgR-.css`. No billing was enabled, no custom domain is configured, and email delivery is disabled until a verified Resend sender exists.
 
 `docs/DEPLOYMENT.md` is the Phase 10 runbook: preflight checks, the PBKDF2/CPU decision, D1 migrations, business settings and first-Admin bootstrap, secrets, deploy, smoke tests, rollback and known limitations. Remote changes require approval for that exact step.
 
@@ -134,7 +134,7 @@ Transactional email (Phase 8, backend):
 - After the commit the Worker attempts delivery immediately. A provider failure is recorded on the row and never rolls back the booking or appointment change; the scheduled handler retries `pending`/`failed` rows every 15 minutes, up to 5 attempts, and reclaims `sending` rows abandoned for 15 minutes.
 - The guest `request_received` email carries the private `/cancel/:token` link. Once sent, the stored payload drops the cancellation URL so the raw token is not kept at rest; the outbox never stores the token hash or other secrets.
 - Transport selection: `EMAIL_TRANSPORT` (`console`, `resend`, `none`), otherwise Resend when `RESEND_API_KEY` is set, otherwise the console transport, with a silent no-op in tests. `EMAIL_FROM` defaults to a safe placeholder, and replies fall back to the business email.
-- Resend is the production provider. Put `RESEND_API_KEY` in `.dev.vars` locally or set it with `wrangler secret put` at deployment; the key and any real sender domain are not committed. The `*/15` cron trigger in `wrangler.toml` is local configuration until Phase 10.
+- Resend is the production provider. Put `RESEND_API_KEY` in `.dev.vars` locally or set it with `wrangler secret put` at deployment; the key and any real sender domain are not committed. The `*/15` cron trigger in `wrangler.toml` is active on the deployed Worker, but every send is a no-op while `EMAIL_TRANSPORT=none`.
 
 Admin dashboard and reports (Phase 9, backend):
 
@@ -156,6 +156,13 @@ Quality and deployment preparation (Phase 10, deployed to workers.dev):
 - Email is disabled (`EMAIL_TRANSPORT=none`) until a verified Resend domain and `RESEND_API_KEY` exist; no outbox rows are delivered yet.
 - Client integration is complete for every implemented endpoint, and the signed-out audit plus the guest/customer/staff/admin browser flows pass at 390/768/1440 through `npm run qa:ui:audit|flows|accounts`. An automated contrast/axe pass is still missing.
 
+Design refinement (client only, no API or permission change):
+
+- Pass 1 corrected the token board: 3:1 non-text control borders and placeholder text, a fluid page title, 44px controls, unitless line heights and larger calendar cells. `tests/client/design-tokens.test.ts` computes WCAG contrast from the real token values.
+- Pass 2 rebuilt the chrome: `WorkspaceLayout` serves both staff and admin from one nav config, the site header uses a monogram plus a native `popover` menu below 960px, both shells start with a skip link, `PageHeader` owns the page title, and the booking stepper is an ordered list.
+- Pass 3 and the 23 November audit fixes replaced the hand-built overlay with a native `<dialog>` opened by `showModal()` — the browser now provides the top layer, inert page, focus containment, `Esc`/back-gesture dismissal and focus return — and added a fixed bottom `ActionBar` below 900px for the booking `Continue to details` and the staff/admin approve/decline/cancel decisions. The inline copies are hidden at that width, so no control is duplicated. The reschedule Date/Start time pair now shrinks instead of overflowing its sidebar card. `tests/client/ui-contract.test.ts` guards the dialog, scroll-containment, single-action and field-grid contracts.
+- `docs/UI_DESIGN.md` documents the shell, dialog and narrow-screen action-bar contracts; `AGENTS.md` records the remaining passes (customer pages, workspace pages, dialogs/motion, accessibility review).
+
 Client flows (all Worker-backed):
 
 - Public service/date/time selection, guest booking and signed-in customer booking.
@@ -167,6 +174,7 @@ Client flows (all Worker-backed):
   - reschedule within the signed-in staff member's own schedule;
   - weekly working hours and time off, blocked when a change would invalidate a future booking.
 - Admin workspace: dashboard, business-wide queue and detail, reschedule, reassignment to another active staff member, cancel, and service create/edit/deactivate.
+- Below 900px, the primary booking and review actions stay in a fixed bottom action bar, and confirmations use native modal dialogs.
 - Pending requests never block customer availability; approval rechecks hours, time off and confirmed overlaps.
 - Staff cannot reassign appointments or view another staff member's assignments.
 - Forced first-login staff password change and voluntary password change.
@@ -187,11 +195,11 @@ Deferred: admin staff management (create staff, reissue a temporary password, de
 - `public/` — static files copied into the Vite build, including `_headers` response rules.
 - `migrations/` — ordered D1 schema migrations; never edit an applied migration.
 - `seed/local.sql` — local-only sample business settings, services, hashed demo accounts and demo working hours.
-- `scripts/` — local password-hash generation (demo and Admin bootstrap) and PBKDF2 benchmark commands.
-- `tests/` — schema, repository, auth and Worker API tests using an in-memory D1 adapter.
+- `scripts/` — local password-hash generation (demo and Admin bootstrap), PBKDF2 benchmark, and the `ui-qa/` Chrome DevTools Protocol browser harness.
+- `tests/` — schema, repository, auth, Worker API and report tests using an in-memory D1 adapter, plus `tests/client/` guards for the design tokens and the modal/responsive UI contracts.
 - `src/lib/` — API clients, session state, time/availability helpers and React hooks.
-- `src/components/` — shared UI and layout components.
-- `src/pages/` — customer routes and `pages/staff/` workspace routes.
-- `src/styles/base.css` — design tokens and component styles.
+- `src/components/` — shared UI and layout components, including `ActionBar` (narrow-screen actions), `Dialog` (native modal), `PageHeader` and both shells.
+- `src/pages/` — customer routes plus `pages/staff/`, `pages/admin/` and `pages/manage/` (shared staff/admin appointment screens) workspace routes.
+- `src/styles/tokens.css` and `src/styles/base.css` — design tokens and component styles.
 
 See `AGENTS.md` for product rules and the phase status, plus `docs/API.md`, `docs/DATABASE.md`, `docs/TESTING.md`, `docs/DEPLOYMENT.md` and `docs/UI_DESIGN.md` for detailed references.
