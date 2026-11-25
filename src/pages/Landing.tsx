@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom'
 import { listServices } from '../lib/api'
 import { useAsync, useDocumentTitle, useBusiness } from '../lib/hooks'
 import { formatDuration } from '../lib/time'
-import { buttonClassName } from '../components/Button'
 
 const STEPS = [
   {
@@ -22,135 +21,130 @@ const STEPS = [
   },
 ]
 
+const NOTES = [
+  {
+    title: 'Requests are held by review',
+    body: 'A pending request does not block the slot yet. Only a confirmed appointment does, so two people can ask for the same time and the team resolves it.',
+  },
+  {
+    title: 'Cancel a request yourself',
+    body: 'Pending requests can be cancelled from the link in your email. Once confirmed, contact the business so they can help.',
+  },
+  {
+    title: 'You never pick a person',
+    body: 'The team assigns whoever is available. You only choose what you need and when.',
+  },
+]
+
 export function LandingPage() {
   useDocumentTitle('Book an appointment')
   const business = useBusiness()
   const services = useAsync(() => listServices(), [])
 
   return (
-    <div className="container">
-      <section className="hero">
-        <div className="hero__copy">
-          <span className="eyebrow">Appointments</span>
-          <h1 className="hero__title">
-            Book a time that actually holds.
-          </h1>
-          <p className="lede">
-            Choose a service, pick a time that suits you, and send a request.
-            The {business.businessName} team reviews every booking before it
-            is confirmed — no double-bookings, no guessing.
-          </p>
-          <div className="row row--wrap">
-            <Link className={buttonClassName('primary')} to="/book">
-              Book an appointment
-            </Link>
-            <Link className={buttonClassName('secondary')} to="/signin">
-              Sign in
-            </Link>
+    <div className="landing" data-theme="newsprint">
+      <div className="container">
+        <section className="hero" aria-labelledby="landing-title">
+          <div className="hero__text">
+            <h1 className="hero__title" id="landing-title">
+              Request a time that fits.
+            </h1>
+            <p className="hero__lead">
+              Pick a service and a time; {business.businessName} reviews every
+              request.
+            </p>
+            <div className="hero__actions">
+              <Link className="btn btn--primary" to="/book">
+                Book an appointment
+              </Link>
+              <Link className="btn btn--quiet" to="/signin">
+                Sign in
+              </Link>
+            </div>
           </div>
-          <p className="meta">
-            Payment is handled at the business location. No card details needed.
-          </p>
-        </div>
 
-        <aside className="hero__panel" aria-label="How booking works">
-          <div className="hero__panel-head">
-            <h2 className="hero__panel-title">How it works</h2>
-            <span className="meta">3 steps</span>
-          </div>
-          <ol className="stack stack--tight">
+          <aside className="desk" aria-labelledby="desk-title">
+            <div className="desk__head">
+              <h2 className="desk__title" id="desk-title">
+                What you can book
+              </h2>
+              <Link className="desk__more" to="/book">
+                Choose a service
+              </Link>
+            </div>
+
+            {services.loading && !services.data ? (
+              <div className="desk__list" aria-hidden="true">
+                {[0, 1, 2].map((key) => (
+                  <div className="desk__row desk__row--skeleton" key={key}>
+                    <span className="desk__sk" style={{ width: '46%' }} />
+                    <span className="desk__sk" style={{ width: '82%' }} />
+                  </div>
+                ))}
+              </div>
+            ) : services.error ? (
+              <p className="desk__error">
+                Services could not be loaded. {services.error.message}
+              </p>
+            ) : (
+              <ol className="desk__list">
+                {(services.data ?? []).map((service) => (
+                  <li className="desk__row" key={service.id}>
+                    <div className="desk__line">
+                      <span className="desk__name">{service.name}</span>
+                      <span className="desk__duration">
+                        {formatDuration(service.durationMinutes)}
+                      </span>
+                    </div>
+                    <p className="desk__desc">{service.description}</p>
+                    <Link className="desk__book" to={`/book/${service.id}`}>
+                      Book this service
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </aside>
+        </section>
+
+        <section className="how" aria-labelledby="how-title">
+          <h2 className="how__title" id="how-title">
+            How a request becomes a booking.
+          </h2>
+          <ol className="how__list">
             {STEPS.map((step) => (
-              <li key={step.number} className="preview-row">
-                <span className="mono muted" style={{ paddingTop: 2 }}>
-                  {step.number}
-                </span>
-                <span style={{ flex: 1 }}>
-                  <span style={{ fontWeight: 500 }}>{step.title}</span>
-                  <span className="service-row__desc" style={{ display: 'block' }}>
-                    {step.body}
-                  </span>
-                </span>
+              <li className="how__item" key={step.number}>
+                <span className="how__num">{step.number}</span>
+                <h3 className="how__name">{step.title}</h3>
+                <p className="how__body">{step.body}</p>
               </li>
             ))}
           </ol>
-        </aside>
-      </section>
+        </section>
 
-      <section className="stack stack--loose" aria-labelledby="services-heading">
-        <div className="row row--between row--wrap">
-          <div className="stack stack--tight">
-            <span className="eyebrow">Catalogue</span>
-            <h2 id="services-heading">Services</h2>
-          </div>
-          <Link className={buttonClassName('secondary', 'btn--sm')} to="/book">
-            Choose a service
-          </Link>
-        </div>
-
-        {services.loading && !services.data ? (
-          <div className="grid-cards">
-            {[0, 1, 2].map((key) => (
-              <div className="card skeleton-row" key={key}>
-                <div className="skeleton" style={{ width: '60%' }} />
-                <div className="skeleton" style={{ width: '90%' }} />
-                <div className="skeleton" style={{ width: '30%' }} />
+        <section className="notes" aria-labelledby="notes-title">
+          <h2 className="notes__title" id="notes-title">
+            Before you book
+          </h2>
+          <dl className="notes__list">
+            {NOTES.map((note) => (
+              <div className="notes__row" key={note.title}>
+                <dt className="notes__name">{note.title}</dt>
+                <dd className="notes__body">{note.body}</dd>
               </div>
             ))}
-          </div>
-        ) : services.error ? (
-          <div className="notice notice--error">
-            <div>
-              <div className="notice__title">Services could not be loaded</div>
-              <p>{services.error.message}</p>
-            </div>
-          </div>
-        ) : (
-          <ul className="grid-cards">
-            {(services.data ?? []).map((service) => (
-              <li className="card stack stack--tight" key={service.id}>
-                <span className="mono muted text-sm">
-                  {formatDuration(service.durationMinutes)}
-                </span>
-                <h3>{service.name}</h3>
-                <p className="secondary text-sm">{service.description}</p>
-                <Link
-                  className="text-sm"
-                  to={`/book/${service.id}`}
-                  style={{ marginTop: 'var(--space-2)' }}
-                >
-                  Book this service
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+          </dl>
+        </section>
+      </div>
 
-      <section className="stack" style={{ marginTop: 'var(--space-12)' }}>
-        <span className="eyebrow">Before you book</span>
-        <div className="grid-cards">
-          <div className="card stack stack--tight">
-            <h3>Requests are held by review</h3>
-            <p className="secondary text-sm">
-              A pending request does not block the slot yet. Only a confirmed
-              appointment does, so two people can ask for the same time and the
-              team resolves it.
-            </p>
-          </div>
-          <div className="card stack stack--tight">
-            <h3>Cancel a request yourself</h3>
-            <p className="secondary text-sm">
-              Pending requests can be cancelled from the link in your email.
-              Once confirmed, contact the business so they can help.
-            </p>
-          </div>
-          <div className="card stack stack--tight">
-            <h3>You never pick a person</h3>
-            <p className="secondary text-sm">
-              The team assigns whoever is available. You only choose what you
-              need and when.
-            </p>
-          </div>
+      <section className="band">
+        <div className="container band__inner">
+          <p className="band__line">
+            Payment happens at the business location, not online.
+          </p>
+          <Link className="btn btn--primary" to="/book">
+            Book an appointment
+          </Link>
         </div>
       </section>
     </div>
