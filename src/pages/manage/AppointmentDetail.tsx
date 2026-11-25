@@ -23,6 +23,7 @@ import {
   zonedParts,
   zonedTimeToUtc,
 } from '../../lib/time'
+import { ActionBar } from '../../components/ActionBar'
 import { Button, buttonClassName } from '../../components/Button'
 import { Card, CardHeader } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
@@ -312,7 +313,11 @@ export function AppointmentDetailPage({ area }: AppointmentDetailPageProps) {
         </div>
 
         <aside className="stack stack--loose">
-          <Card>
+          <Card
+            className={
+              canDecide || canCancel ? 'card--mirrored-actions' : undefined
+            }
+          >
             <CardHeader title="Actions" />
             <div className="stack">
               {canDecide ? (
@@ -403,7 +408,7 @@ export function AppointmentDetailPage({ area }: AppointmentDetailPageProps) {
                   within {record.assignedStaff.name}'s schedule. Times are in{' '}
                   {timezone.replace('_', ' ')}.
                 </p>
-                <div className="row" style={{ gap: 'var(--space-3)' }}>
+                <div className="field-grid">
                   <TextField
                     label="Date"
                     type="date"
@@ -490,6 +495,53 @@ export function AppointmentDetailPage({ area }: AppointmentDetailPageProps) {
           ) : null}
         </aside>
       </div>
+
+      {canDecide || canCancel ? (
+        <ActionBar label="Appointment actions">
+          {canDecide ? (
+            <Button
+              disabled={isPast || busy !== null}
+              onClick={() => {
+                void runAction(
+                  'approve',
+                  () => manage.approve(record.publicReference),
+                  'Appointment confirmed',
+                )
+              }}
+            >
+              {busy === 'approve' ? 'Approving…' : 'Approve'}
+            </Button>
+          ) : null}
+
+          {canDecide ? (
+            <Button
+              variant="secondary"
+              disabled={busy !== null}
+              onClick={() => {
+                setReason('')
+                setActionError(null)
+                setDialog('reject')
+              }}
+            >
+              Decline
+            </Button>
+          ) : null}
+
+          {!canDecide && canCancel ? (
+            <Button
+              variant="danger"
+              disabled={busy !== null}
+              onClick={() => {
+                setReason('')
+                setActionError(null)
+                setDialog('cancel')
+              }}
+            >
+              Cancel
+            </Button>
+          ) : null}
+        </ActionBar>
+      ) : null}
 
       <Dialog
         open={dialog !== null}

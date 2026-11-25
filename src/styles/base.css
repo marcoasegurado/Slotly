@@ -242,6 +242,17 @@ ol {
   align-items: start;
 }
 
+/* Field pairs that must shrink instead of overflowing a narrow card. */
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+}
+
+.field-grid .field {
+  min-width: 0;
+}
+
 .grid-cards {
   display: grid;
   gap: var(--space-4);
@@ -1377,6 +1388,80 @@ select.input {
   font-weight: 400;
 }
 
+/* ---------- Mobile action bar ---------- */
+
+.action-bar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  /* The inline summary action is replaced by the fixed bar. */
+  .summary__cta {
+    display: none;
+  }
+
+  .action-bar {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -1px 2px rgba(27, 35, 51, 0.06);
+  }
+
+  .action-bar__summary {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .action-bar__title {
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .action-bar__actions {
+    display: flex;
+    gap: var(--space-2);
+    flex: 0 0 auto;
+  }
+
+  .action-bar__actions:only-child {
+    flex: 1;
+  }
+
+  .action-bar__actions:only-child .btn {
+    flex: 1;
+  }
+
+  /* The fixed bar carries these controls on narrow screens; keeping the card
+     would expose two sets of buttons with the same names. */
+  .card--mirrored-actions {
+    display: none;
+  }
+
+  /* Keep the end of the page clear of the fixed bar. */
+  body:has(.action-bar) .main,
+  body:has(.action-bar) .workspace__content {
+    padding-bottom: calc(
+      var(--control-height) + var(--space-8) + env(safe-area-inset-bottom)
+    );
+  }
+}
+
 /* ---------- Empty / state blocks ---------- */
 
 .state {
@@ -1525,28 +1610,35 @@ select.input {
 
 /* ---------- Dialog ---------- */
 
-.dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(27, 35, 51, 0.38);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-4);
-  z-index: 40;
-}
-
+/* Native <dialog> opened with showModal(): the browser owns the top layer,
+   page inertness, focus containment and focus return. */
 .dialog {
-  width: 100%;
+  width: min(440px, calc(100vw - 2 * var(--space-4)));
   max-width: 440px;
   max-height: calc(100vh - 2 * var(--space-4));
   max-height: calc(100dvh - 2 * var(--space-4));
   overflow-y: auto;
-  background: var(--color-surface);
+  margin: auto;
+  padding: var(--space-6);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: var(--space-6);
+  background: var(--color-surface);
+  color: var(--color-text);
   box-shadow: var(--shadow-dialog);
+}
+
+/* Keep wheel and touch gestures inside the dialog from chaining to the page.
+   Chromium honours this on the dialog itself once its content overflows. */
+.dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: rgba(27, 35, 51, 0.38);
+  /* ::backdrop is not a scroll container by default, so it would ignore
+     overscroll-behavior; overflow:hidden makes it one. */
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .dialog__title {
