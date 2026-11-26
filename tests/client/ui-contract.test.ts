@@ -18,6 +18,14 @@ const base = readFileSync(
   new URL('../../src/styles/base.css', import.meta.url),
   'utf8',
 )
+const landing = readFileSync(
+  new URL('../../src/pages/Landing.tsx', import.meta.url),
+  'utf8',
+)
+const landingCss = readFileSync(
+  new URL('../../src/styles/landing.css', import.meta.url),
+  'utf8',
+)
 
 describe('modal dialog contract', () => {
   it('uses the native modal dialog instead of a hand-built overlay', () => {
@@ -54,5 +62,20 @@ describe('responsive layout contract', () => {
     expect(base).toMatch(
       /@media \(max-width: 900px\)[^@]*?\.card--mirrored-actions\s*\{\s*display:\s*none/s,
     )
+  })
+})
+
+describe('landing page contract', () => {
+  it('uses Slotly tokens instead of a separate landing theme', () => {
+    expect(landing).not.toContain('data-theme="newsprint"')
+    expect(landingCss).not.toContain('[data-theme')
+    expect(landingCss).not.toMatch(/body:has\(\.landing\)\s*\{[^}]*overflow-x:\s*clip/s)
+    expect(landingCss).toMatch(/@media\s*\(forced-colors:\s*active\)/)
+  })
+
+  it('disambiguates per-service booking links and reuses startup public data', () => {
+    expect(landing).toContain('usePublicData()')
+    expect(landing).not.toContain('listServices()')
+    expect(landing).toMatch(/Book this service[\s\S]*visually-hidden[\s\S]*service\.name/)
   })
 })

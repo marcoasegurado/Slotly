@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
-import { listServices } from '../lib/api'
-import { useAsync, useDocumentTitle, useBusiness } from '../lib/hooks'
+import { buttonClassName, Button } from '../components/Button'
+import { useBusiness, useDocumentTitle, usePublicData } from '../lib/hooks'
+import { hydratePublicData } from '../lib/public-api'
 import { formatDuration } from '../lib/time'
 
 const STEPS = [
@@ -39,114 +40,132 @@ const NOTES = [
 export function LandingPage() {
   useDocumentTitle('Book an appointment')
   const business = useBusiness()
-  const services = useAsync(() => listServices(), [])
+  const { services, servicesError } = usePublicData()
 
   return (
-    <div className="landing" data-theme="newsprint">
+    <div className="landing">
       <div className="container">
-        <section className="hero" aria-labelledby="landing-title">
-          <div className="hero__text">
-            <h1 className="hero__title" id="landing-title">
+        <section className="landing-hero" aria-labelledby="landing-title">
+          <div className="landing-hero__text">
+            <span className="eyebrow">Appointments</span>
+            <h1 className="landing-hero__title" id="landing-title">
               Request a time that fits.
             </h1>
-            <p className="hero__lead">
+            <p className="landing-hero__lead">
               Pick a service and a time; {business.businessName} reviews every
               request.
             </p>
-            <div className="hero__actions">
-              <Link className="btn btn--primary" to="/book">
+            <div className="landing-hero__actions">
+              <Link className={buttonClassName('primary')} to="/book">
                 Book an appointment
               </Link>
-              <Link className="btn btn--quiet" to="/signin">
+              <Link className={buttonClassName('secondary')} to="/signin">
                 Sign in
               </Link>
             </div>
           </div>
 
-          <aside className="desk" aria-labelledby="desk-title">
-            <div className="desk__head">
-              <h2 className="desk__title" id="desk-title">
+          <aside className="landing-desk card" aria-labelledby="desk-title">
+            <div className="landing-desk__head">
+              <h2 className="landing-desk__title" id="desk-title">
                 What you can book
               </h2>
-              <Link className="desk__more" to="/book">
+              <Link className="landing-desk__more" to="/book">
                 Choose a service
               </Link>
             </div>
 
-            {services.loading && !services.data ? (
-              <div className="desk__list" aria-hidden="true">
-                {[0, 1, 2].map((key) => (
-                  <div className="desk__row desk__row--skeleton" key={key}>
-                    <span className="desk__sk" style={{ width: '46%' }} />
-                    <span className="desk__sk" style={{ width: '82%' }} />
+            {servicesError ? (
+              <div className="notice notice--error landing-desk__notice" role="alert">
+                <div className="stack stack--tight">
+                  <p>Services could not be loaded. {servicesError}</p>
+                  <div>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => {
+                        void hydratePublicData()
+                      }}
+                    >
+                      Try again
+                    </Button>
                   </div>
-                ))}
+                </div>
               </div>
-            ) : services.error ? (
-              <p className="desk__error">
-                Services could not be loaded. {services.error.message}
+            ) : services.length === 0 ? (
+              <p className="landing-desk__empty">
+                No services are published for booking right now. Please check
+                back later or contact {business.businessName}.
               </p>
             ) : (
-              <ol className="desk__list">
-                {(services.data ?? []).map((service) => (
-                  <li className="desk__row" key={service.id}>
-                    <div className="desk__line">
-                      <span className="desk__name">{service.name}</span>
-                      <span className="desk__duration">
+              <ul className="landing-desk__list">
+                {services.map((service) => (
+                  <li className="landing-desk__row" key={service.id}>
+                    <div className="landing-desk__line">
+                      <h3 className="landing-desk__name">{service.name}</h3>
+                      <span className="landing-desk__duration">
                         {formatDuration(service.durationMinutes)}
                       </span>
                     </div>
-                    <p className="desk__desc">{service.description}</p>
-                    <Link className="desk__book" to={`/book/${service.id}`}>
+                    {service.description ? (
+                      <p className="landing-desk__desc">{service.description}</p>
+                    ) : null}
+                    <Link
+                      className="landing-desk__book"
+                      to={`/book/${service.id}`}
+                    >
                       Book this service
+                      <span className="visually-hidden">
+                        : {service.name}
+                      </span>
                     </Link>
                   </li>
                 ))}
-              </ol>
+              </ul>
             )}
           </aside>
         </section>
 
-        <section className="how" aria-labelledby="how-title">
-          <h2 className="how__title" id="how-title">
+        <section className="landing-how" aria-labelledby="how-title">
+          <h2 className="landing-how__title" id="how-title">
             How a request becomes a booking.
           </h2>
-          <ol className="how__list">
+          <ol className="landing-how__list">
             {STEPS.map((step) => (
-              <li className="how__item" key={step.number}>
-                <span className="how__num">{step.number}</span>
-                <h3 className="how__name">{step.title}</h3>
-                <p className="how__body">{step.body}</p>
+              <li className="landing-how__item" key={step.number}>
+                <span className="landing-how__num">{step.number}</span>
+                <h3 className="landing-how__name">{step.title}</h3>
+                <p className="landing-how__body">{step.body}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="notes" aria-labelledby="notes-title">
-          <h2 className="notes__title" id="notes-title">
+        <section className="landing-notes" aria-labelledby="notes-title">
+          <h2 className="landing-notes__title" id="notes-title">
             Before you book
           </h2>
-          <dl className="notes__list">
+          <dl className="landing-notes__list">
             {NOTES.map((note) => (
-              <div className="notes__row" key={note.title}>
-                <dt className="notes__name">{note.title}</dt>
-                <dd className="notes__body">{note.body}</dd>
+              <div className="landing-notes__row" key={note.title}>
+                <dt className="landing-notes__name">{note.title}</dt>
+                <dd className="landing-notes__body">{note.body}</dd>
               </div>
             ))}
           </dl>
         </section>
       </div>
 
-      <section className="band">
-        <div className="container band__inner">
-          <p className="band__line">
+      <div className="landing-band">
+        <div className="container landing-band__inner">
+          <p className="landing-band__line">
             Payment happens at the business location, not online.
           </p>
-          <Link className="btn btn--primary" to="/book">
+          <Link className={buttonClassName('secondary', 'btn--on-navy')} to="/book">
             Book an appointment
           </Link>
         </div>
-      </section>
+      </div>
     </div>
   )
 }

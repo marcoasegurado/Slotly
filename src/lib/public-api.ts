@@ -130,6 +130,7 @@ export interface PublicDataState {
   business: Business | null
   services: Service[]
   error: string | null
+  servicesError: string | null
 }
 
 let state: PublicDataState = {
@@ -137,6 +138,7 @@ let state: PublicDataState = {
   business: null,
   services: [],
   error: null,
+  servicesError: null,
 }
 
 const listeners = new Set<() => void>()
@@ -185,6 +187,10 @@ export async function hydratePublicData(): Promise<PublicDataLoadResult> {
         businessResult.status === 'rejected'
           ? errorText(businessResult.reason)
           : 'The business settings could not be loaded.',
+      servicesError:
+        servicesResult.status === 'rejected'
+          ? errorText(servicesResult.reason, 'The services list could not be loaded.')
+          : null,
     })
     return { business: false, services: servicesResult.status === 'fulfilled' }
   }
@@ -194,12 +200,19 @@ export async function hydratePublicData(): Promise<PublicDataLoadResult> {
     business,
     services,
     error: null,
+    servicesError:
+      servicesResult.status === 'rejected'
+        ? errorText(servicesResult.reason, 'The services list could not be loaded.')
+        : null,
   })
 
   return { business: true, services: servicesResult.status === 'fulfilled' }
 }
 
-function errorText(cause: unknown): string {
+function errorText(
+  cause: unknown,
+  fallback = 'The business settings could not be loaded.',
+): string {
   if (cause instanceof Error && cause.message) return cause.message
-  return 'The business settings could not be loaded.'
+  return fallback
 }

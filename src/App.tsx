@@ -1,30 +1,81 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { AppLayout } from './components/Layout'
 import { LandingPage } from './pages/Landing'
-import { SelectServicePage } from './pages/SelectService'
-import { DateTimePage } from './pages/DateTime'
-import { DetailsPage } from './pages/Details'
-import { RequestReceivedPage } from './pages/RequestReceived'
-import { SignInPage } from './pages/SignIn'
-import { ChangePasswordPage } from './pages/ChangePassword'
-import { MyAppointmentsPage } from './pages/MyAppointments'
-import { BookingDetailPage } from './pages/BookingDetail'
-import { GuestCancelPage } from './pages/GuestCancel'
-import { NotFoundPage } from './pages/NotFound'
 import { RequireStaff } from './components/RequireStaff'
 import { RequireAdmin } from './components/RequireAdmin'
 import { WorkspaceLayout } from './components/WorkspaceLayout'
-import { StaffDashboardPage } from './pages/staff/StaffDashboard'
-import { StaffAvailabilityPage } from './pages/staff/StaffAvailability'
-import { AppointmentsPage } from './pages/manage/Appointments'
-import { AppointmentDetailPage } from './pages/manage/AppointmentDetail'
-import { AdminDashboardPage } from './pages/admin/AdminDashboard'
-import { AdminServicesPage } from './pages/admin/AdminServices'
 import { usePublicData, useSessionLoading } from './lib/hooks'
 import { Card } from './components/Card'
 import { StateBlock } from './components/StateBlock'
 import { Button } from './components/Button'
+
+const SelectServicePage = lazy(() =>
+  import('./pages/SelectService').then((m) => ({ default: m.SelectServicePage })),
+)
+const DateTimePage = lazy(() =>
+  import('./pages/DateTime').then((m) => ({ default: m.DateTimePage })),
+)
+const DetailsPage = lazy(() =>
+  import('./pages/Details').then((m) => ({ default: m.DetailsPage })),
+)
+const RequestReceivedPage = lazy(() =>
+  import('./pages/RequestReceived').then((m) => ({
+    default: m.RequestReceivedPage,
+  })),
+)
+const SignInPage = lazy(() =>
+  import('./pages/SignIn').then((m) => ({ default: m.SignInPage })),
+)
+const ChangePasswordPage = lazy(() =>
+  import('./pages/ChangePassword').then((m) => ({
+    default: m.ChangePasswordPage,
+  })),
+)
+const MyAppointmentsPage = lazy(() =>
+  import('./pages/MyAppointments').then((m) => ({
+    default: m.MyAppointmentsPage,
+  })),
+)
+const BookingDetailPage = lazy(() =>
+  import('./pages/BookingDetail').then((m) => ({ default: m.BookingDetailPage })),
+)
+const GuestCancelPage = lazy(() =>
+  import('./pages/GuestCancel').then((m) => ({ default: m.GuestCancelPage })),
+)
+const NotFoundPage = lazy(() =>
+  import('./pages/NotFound').then((m) => ({ default: m.NotFoundPage })),
+)
+const StaffDashboardPage = lazy(() =>
+  import('./pages/staff/StaffDashboard').then((m) => ({
+    default: m.StaffDashboardPage,
+  })),
+)
+const StaffAvailabilityPage = lazy(() =>
+  import('./pages/staff/StaffAvailability').then((m) => ({
+    default: m.StaffAvailabilityPage,
+  })),
+)
+const AppointmentsPage = lazy(() =>
+  import('./pages/manage/Appointments').then((m) => ({
+    default: m.AppointmentsPage,
+  })),
+)
+const AppointmentDetailPage = lazy(() =>
+  import('./pages/manage/AppointmentDetail').then((m) => ({
+    default: m.AppointmentDetailPage,
+  })),
+)
+const AdminDashboardPage = lazy(() =>
+  import('./pages/admin/AdminDashboard').then((m) => ({
+    default: m.AdminDashboardPage,
+  })),
+)
+const AdminServicesPage = lazy(() =>
+  import('./pages/admin/AdminServices').then((m) => ({
+    default: m.AdminServicesPage,
+  })),
+)
 
 function ScrollToTop() {
   const { pathname, search } = useLocation()
@@ -87,7 +138,8 @@ export function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      <Routes>
+      <Suspense fallback={<BootScreen />}>
+        <Routes>
         <Route element={<AppLayout />}>
           <Route path="/" element={<LandingPage />} />
           <Route path="/book" element={<SelectServicePage />} />
@@ -143,6 +195,7 @@ export function App() {
 
         <Route path="/cancel/:token" element={<GuestCancelPage />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   )
 }

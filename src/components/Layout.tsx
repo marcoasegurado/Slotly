@@ -13,7 +13,7 @@ import { Button } from './Button'
 import { Monogram } from './Monogram'
 
 const MENU_ID = 'site-menu'
-const WIDE_QUERY = '(min-width: 960px)'
+const WIDE_QUERY = '(min-width: 60rem)'
 
 /**
  * The header switches between an inline row and a native popover menu. The
